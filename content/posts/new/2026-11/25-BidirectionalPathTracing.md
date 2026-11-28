@@ -228,7 +228,7 @@ $$
 
 接下来我们解释一下公式，并总结给出通用 $p_{s,t}$ 公式。
 
-其实上面这个过程还是很直观的。在 [Akiyama Artichoke. 2026][^6] 与 [Eric Veach. 1997][^4] 都给出了从 $P_{\sigma}$ 转换到 $P_{\sigma^{\perp}}$ 需要乘以一个 $\cos \theta_{i}^{'}$ ，从立体角测度转到面积测度的转换因子是 $\cos \theta_o / r^2$。 $\cos\theta_{i}^{'}$ 其实就是 The Rendering Equation 中的 $(\omega_i,\mathbf{n})$ ，将其与测度转换因子组合起来并考虑 V 项就得到了 $G$ 项:
+其实上面这个过程还是很直观的。在 [Akiyama Artichoke. 2026][^6] 与 [Eric Veach. 1997][^4] 都给出了从 $P_{\sigma}$ 转换到 $P_{\sigma^{\perp}}$ 需要除以一个 $\cos \theta_{i}^{'}$ ，从立体角测度转到面积测度的转换因子是 $\cos \theta_o / r^2$。 $\cos\theta_{i}^{'}$ 其实就是 The Rendering Equation 中的 $(\omega_i,\mathbf{n})$ ，将其与测度转换因子组合起来并考虑 V 项就得到了 $G$ 项:
 $$
 G(\mathbf{x},\mathbf{x}') = V(\mathbf{x},\mathbf{x}') \frac{\cos (\theta_o) \cos (\theta^{'}_i)}{\|\mathbf{x}' - \mathbf{x}\|^2}
 $$
