@@ -2,7 +2,7 @@
 title = "【CG】光路表达式"
 date = "2026-11-21"
 draft = false
-tags = ["CG"]
+tags = ["Graphics"]
 categories = ["图形学"]
 +++
 > 还发布在 [TDSG](https://tds-graphics.github.io/TDS-Graphics-Website/blog/) 这里面还有好多图形学知识呢！！！！！

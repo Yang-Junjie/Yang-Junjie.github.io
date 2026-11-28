@@ -2,7 +2,7 @@
 title = "【CG】路径积分推导"
 date = "2026-11-16"
 draft = false
-tags = ["CG"]
+tags = ["Graphics"]
 categories = ["图形学"]
 +++
 > 本文还发布在 [TDSG](https://tds-graphics.github.io/TDS-Graphics-Website/blog/2026/11/16/cg/PathIntegral)
