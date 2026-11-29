@@ -6,6 +6,8 @@ tags = ["Graphics"]
 categories = ["图形学"]
 +++
 
+> 还发布在 [TDSG](https://tds-graphics.github.io/TDS-Graphics-Website/blog/2026/11/25/cg/BidirectionalPathTracing) 这里面还有好多图形学知识呢！！！！！
+
 朴素单向 Path Tracing 通常难以处理**小面积**或**方向性强**的光源，并且也难以采样到 LS+DE 路径（也就是 Caustics 路径）。由 [Eric P Lafortune and Yves D Willems. 1993][^2] 首次提出的 Bidirectional Path Tracing (BDPT) 缓解了这一问题，并由 [Eric Veach and Leonidas J. Guibas. 1994][^1] 完善。和 Path Tracing 一样，Bidirectional Path Tracing 也是基于 Monte Carlo 方法的。这一技术从相机和光源两端同时出发，使用不同的策略在场景中生成子路径，最后将不同策略生成的子路径端点连接成一条完整的光路。再结合 [Eric Veach and Leonidas J. Guibas 1995][^3] 首次提出的 Multiple Importance Sampling (MIS)，将不同策略对同一条完整路径计算出的结果组合到一起。[Eric Veach. 1997][^4] 在其博士论文中总结性地给出了更完整的阐述。
 
 在这篇文章中，我们将在 Section 1 中介绍朴素单向 Path Tracing 的局限性；在 Section 2 中介绍 Bidirectional Path Tracing 的具体做法；在 Section 3 中结合 MIS 进行推导，并给出 Bidirectional Path Tracing 的 Monte Carlo 估计量；最后，我们在 Section 4 中介绍 Bidirectional Path Tracing 的局限性。
