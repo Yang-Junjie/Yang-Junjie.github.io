@@ -71,7 +71,7 @@ Light Tracing 非常适合生成 Caustics 效果。[Henrik Wann Jensen, 1996][^7
 ### 2.1 生成路径
 BDPT 与 Path Tracing 不同，它不采用递归累积的方式，而是将整条光路作为一个整体来处理。为简单起见，我们再看 Fig.1 中的路径：通常选光源作为路径起点 $\mathbf{x}_0$，物体上的点记作 $\mathbf{x}_1$，相机上的点记作 $\mathbf{x}_2$，则这条简单路径可以记作 $\bar{x} = \mathbf{x}_0 \mathbf{x}_1 \mathbf{x}_2$，这是一条长度为 $k = 2$ 的路径。
 
-具体地，我们看下面一个 BDPT 生成路径的例子。如 Fig.4. 所示，先从光源采样顶点 $\mathbf{x}_0$，再沿随机方向发射光线得到 $\mathbf{x}_1$，构建光源子路径；在相机上随机选择一点 $\mathbf{x}_4$，沿随机方向发射光线得到 $\mathbf{x}_3$（对于相机，工程实现上可以取特定的点和方向，仍然是无偏的：随机取点可行，固定取点同样可行）；随后在 $\mathbf{x}_3$ 根据表面信息采样方向，发射光线得到 $\mathbf{x}_2$；最后将 $\mathbf{x}_2$ 与 $\mathbf{x}_1$ 连接，即可得到一条长度为 $k = 4$ 的完整路径。
+具体地，我们看下面一个 BDPT 生成路径的例子。如 Fig.4. 所示，先从光源采样顶点 $\mathbf{x}_0$，再沿随机方向发射光线得到 $\mathbf{x}_1$，构建光源子路径；在相机上随机选择一点 $\mathbf{x}_4$，沿随机方向发射光线得到 $\mathbf{x}_3$（对于相机，工程实现上可以取特定的点和方向。）；随后在 $\mathbf{x}_3$ 根据表面信息采样方向，发射光线得到 $\mathbf{x}_2$；最后将 $\mathbf{x}_2$ 与 $\mathbf{x}_1$ 连接，即可得到一条长度为 $k = 4$ 的完整路径。
 
 <p align="center">
 <img src="/images/new/2026-11/25-bdpt/4.png" width="80%">
@@ -118,7 +118,7 @@ I_j = \int_{\Omega} f_j(\bar{x})d\mu(\bar{x})
 \end{equation}
 $$
 
-其中 $\bar{x} = \bar{\mathbf{x}}_0 \dots \bar{\mathbf{x}}_k$ 是一条路径，$\Omega$ 是所有可能长度的传输路径的集合，$\mu$ 为路径空间的测度，$d\mu$ 为面积乘积测度 $d\mu(\bar{x}) = dA(\mathbf{x}_0) \dots dA(\mathbf{x}_k)$，$f_j$ 为测量贡献函数：
+其中 $\bar{x} = \mathbf{x}_0 \dots \mathbf{x}_k$ 是一条路径，$\Omega$ 是所有可能长度的传输路径的集合，$\mu$ 为路径空间的测度，$d\mu$ 为面积乘积测度 $d\mu(\bar{x}) = dA(\mathbf{x}_0) \dots dA(\mathbf{x}_k)$，$f_j$ 为测量贡献函数：
 
 
 $$
@@ -134,7 +134,7 @@ $$
 
 $$
 \begin{equation}
-\hat{I}_{j,s,t} = \frac{1}{N_{s,t}} \sum_{i}^{N_{s,t}} \frac{f_j(\bar{x}_{s,t,i})}{p_{s,t}(\bar{x}_{s,t,i})}
+\hat{I}_{j,s,t} = \frac{1}{N_{s,t}} \sum_{i=1}^{N_{s,t}} \frac{f_j(\bar{x}_{s,t,i})}{p_{s,t}(\bar{x}_{s,t,i})}
 \end{equation}
 $$
 
@@ -193,7 +193,7 @@ $$
 \bar{x}_{s,t} = \mathbf{y}_0 \dots \mathbf{y}_{s-1}\mathbf{z}_{t - 1} \dots \mathbf{z}_{0}
 $$
 
-这是一条具有 $s+t$ 个顶点的路径，长度为 $k = s+t-1$，其中 $0 \le s \le n_L,\quad 0 \le t \le n_E，k \ge 1$。顶点 $\mathbf{y}_{s-1}$ 与 $\mathbf{z}_{t-1}$ 被称为连接顶点，它们之间的边称为连接边。连接时需判断连接边的可见性；当 $s = 0 $ 或者 $t = 0 $ 时无需判断。如果连接边被遮挡，则该路径的贡献为 0。在我们有了具体的路径 $\bar{x}_{s,t}$ 后，就可以将其代入估计量进行计算；不过以目前掌握的知识还无法计算，因为我们只能计算其中的 $f_{j}(\bar{x}_{s,t})$ 项，对于 $p_{s,t}(\bar{x}_{s,t})$ 和 $w_{s,t}(\bar{x}_{s,t}) $ 还完全不知道如何计算。
+这是一条具有 $s+t$ 个顶点的路径，长度为 $k = s+t-1$，其中 $0 \le s \le n_L,\quad 0 \le t \le n_E,\quad k \ge 1$。当 $s,t>0$ 时，$\mathbf{y}_{s-1}$ 与 $\mathbf{z}_{t-1}$ 是连接顶点，两者之间的连接边若被遮挡，则路径贡献为 0。当 $s=0$ 或 $t=0$ 时，省略空子路径，完整路径由另一侧生成，因此没有连接顶点和连接边。在我们有了具体的路径 $\bar{x}_{s,t}$ 后，就可以将其代入估计量进行计算；不过以目前掌握的知识还无法计算，因为我们只能计算其中的 $f_{j}(\bar{x}_{s,t})$ 项，对于 $p_{s,t}(\bar{x}_{s,t})$ 和 $w_{s,t}(\bar{x}_{s,t}) $ 还完全不知道如何计算。
 
 因此，假设给定任意一条路径 $\bar{x}$（不一定由上述方法生成）。为了计算估计量，接下来我们将推导 $p_{s,t}(\bar{x}_{s,t})$ 和 $w_{s,t}(\bar{x}_{s,t}) $ 的公式（如果你看累了可以休息一下呀！）。
 
@@ -221,7 +221,7 @@ $$
 
 **推导 $p_{s,t}$**。我们上面提过，生成一条路径的过程和 Path Tracing 差不多，下一个顶点取决于采样 BSDF（或其他方法）时发射的射线。[Eric Veach. 1997][^4] 在其 8.2 节提到，路径积分框架下 Importance Sampling Monte Carlo 估计量中因子的倒数，是生成各顶点时在面积测度下所用概率密度的乘积。
 
-举一个例子，对于一条 LDE 简单路径，具体策略 $(3,0)$ 会从光源采样顶点 $\mathbf{y}_0$，其概率密度为 $p_1^L = P_A(\mathbf{y}_0)$（$P_A(\mathbf{y}_0)$ 可以是熟悉的面积测度下的均匀采样，或其他采样方式）。为确定第二个顶点的位置，需要在刚才从光源采样得到的顶点 $y_0$ 上采样一个方向。假设采样方向的概率密度函数为 $P_{\sigma}$，我们将其转化为关于投影立体角测度 $P_{\sigma^{\perp}}(\mathbf{y}_0 \to \mathbf{y}_1)$；那么得到 Diffuse 材质上点 $\mathbf{y}_1$ 的概率密度为 $P_{\sigma^{\perp}}(\mathbf{y}_0 \to \mathbf{y}_1) G(\mathbf{y}_0 \leftrightarrow  \mathbf{y}_1)$。这样我们得到了两个顶点；类似地，第三个顶点 $\mathbf{y}_2$（也就是相机上的顶点）的概率密度为 $P_{\sigma^{\perp}}(\mathbf{y}_1 \to \mathbf{y}_2) G(\mathbf{y}_1 \leftrightarrow  \mathbf{y}_2)$。其中 $P_{\sigma^{\perp}}(\mathbf{y}_1 \to \mathbf{y}_2)$ 可以由采样 BSDF（如余弦加权采样等）得到，则策略 $(3,0)$ 的概率密度 $p_{3,0}$ 为：
+举一个例子，对于一条 LDE 简单路径，具体策略 $(3,0)$ 会从光源采样顶点 $\mathbf{y}_0$，其概率密度为 $p_1^L = P_A(\mathbf{y}_0)$（$P_A(\mathbf{y}_0)$ 可以是熟悉的面积测度下的均匀采样，或其他采样方式）。为确定第二个顶点的位置，需要在刚才从光源采样得到的顶点 $\mathbf{y}_0$ 上采样一个方向。假设采样方向的概率密度函数为 $P_{\sigma}$，我们将其转化为关于投影立体角测度 $P_{\sigma^{\perp}}(\mathbf{y}_0 \to \mathbf{y}_1)$；那么得到 Diffuse 材质上点 $\mathbf{y}_1$ 的概率密度为 $P_{\sigma^{\perp}}(\mathbf{y}_0 \to \mathbf{y}_1) G(\mathbf{y}_0 \leftrightarrow  \mathbf{y}_1)$。这样我们得到了两个顶点；类似地，第三个顶点 $\mathbf{y}_2$（也就是相机上的顶点）的概率密度为 $P_{\sigma^{\perp}}(\mathbf{y}_1 \to \mathbf{y}_2) G(\mathbf{y}_1 \leftrightarrow  \mathbf{y}_2)$。其中 $P_{\sigma^{\perp}}(\mathbf{y}_1 \to \mathbf{y}_2)$ 可以由采样 BSDF（如余弦加权采样等）得到，则策略 $(3,0)$ 的概率密度 $p_{3,0}$ 为：
 $$
 p_{3,0} = P_A(\mathbf{y}_0) \cdot P_{\sigma^{\perp}}(\mathbf{y}_0 \to \mathbf{y}_1) G(\mathbf{y}_0 \leftrightarrow  \mathbf{y}_1) \cdot P_{\sigma^{\perp}}(\mathbf{y}_1 \to \mathbf{y}_2) G(\mathbf{y}_1 \leftrightarrow  \mathbf{y}_2)
 $$
@@ -242,7 +242,7 @@ $$
 $$
 p_i^L = \left\{\begin{matrix}
  1 & i = 0\\
- P_A(\mathbf{y_0}) & i = 1\\
+ P_A(\mathbf{y}_0) & i = 1\\
  P_{\sigma^{\perp}}(\mathbf{y}_{i-2} \to \mathbf{y}_{i-1}) G(\mathbf{y}_{i-2} \leftrightarrow  \mathbf{y}_{i-1}) p_{i-1}^L& i \ge 2
 \end{matrix}\right.
 $$
@@ -250,11 +250,11 @@ $$
 $$
 p_i^E = \left\{\begin{matrix}
  1 & i = 0\\
- P_A(\mathbf{z_0}) & i = 1\\
+ P_A(\mathbf{z}_0) & i = 1\\
  P_{\sigma^{\perp}}(\mathbf{z}_{i-2} \to \mathbf{z}_{i-1}) G(\mathbf{z}_{i-2} \leftrightarrow  \mathbf{z}_{i-1}) p_{i-1}^E& i \ge 2
 \end{matrix}\right.
 $$
-那么对于任意一条路径 $\bar{x} = \mathbf{y}_0 \dots \mathbf{y}_{s-1} \mathbf{z}_{t-1} \dots \mathbf{z}_0$，其概率为：
+那么对于任意一条路径 $\bar{x} = \mathbf{y}_0 \dots \mathbf{y}_{s-1} \mathbf{z}_{t-1} \dots \mathbf{z}_0$，其概率密度为：
 $$
 \begin{equation}
 p_{s,t}(\bar{x}_{s,t}) = p_s^L p_t^E
@@ -264,7 +264,7 @@ $$
 
 **推导 $w_{s,t}$**。现在我们已经知道某条路径的 $p_{s,t}$ 如何计算，只差 $w_{s,t}$ 了。让我们继续。
 
-实际上，在知道如何计算 $p_{s,t}$ 之后，我们就能计算同一条路径 $\bar{x}$ 在不同策略 $(s,t)$ 下的概率 $p_{s,t}$，再将其代入 MIS 的公式就能算出 $w_{s,t}$。对于长度为 $k$ 的路径，若每个策略 $(s,t)$ 只抽取一个样本，则平方 power heuristic 权重 $w_{s,t}$ 为：
+实际上，在知道如何计算 $p_{s,t}$ 之后，我们就能计算同一条路径 $\bar{x}$ 在不同策略 $(s,t)$ 下的概率密度 $p_{s,t}$，再将其代入 MIS 的公式就能算出 $w_{s,t}$。对于长度为 $k$ 的路径，若每个策略 $(s,t)$ 只抽取一个样本，则平方 power heuristic 权重 $w_{s,t}$ 为：
 
 $$
 w_{s,t}(\bar x)=
@@ -283,7 +283,7 @@ w_{s,t}(\bar x) =
  \bigl[N_{a,b}\,p_{a,b}(\bar x)\bigr]^2}.
 $$
 
-比如对于 $k = 4$ 的路径，我们要计算策略 $(2,3)$ 的估计量。用策略 $(2,3)$ 采样了 $4$ 条路径，用策略 $(3,2)$ 采样了 $2$ 条路径，等等；那么分母是 $(4p_{2,3}(\bar{x}))^2$ 与 $(2p_{3,2}(\bar{x}))^2$ 之和，再加上其他策略的对应项，分子则是 $(4p_{2,3}(\bar{x}))^2$。
+比如对于 $k = 4$ 的路径，我们要计算策略 $(2,3)$ 的估计量。用策略 $(2,3)$ 采样了 $4$ 条路径，用策略 $(3,2)$ 采样了 $2$ 条路径，等等；那么分母是 $(4p_{2,3}(\bar{x}))^2$ 与 $(2p_{3,2}(\bar{x}))^2$ 之和，再加上其余策略的 $(N_{a,b}p_{a,b}(\bar{x}))^2$ 项，分子则是 $(4p_{2,3}(\bar{x}))^2$。
 
 ### 3.4 考虑 Russian Roulette
 
@@ -293,7 +293,7 @@ $$
 
 $$
 p^{\mathrm{RR}}_{s,t}(\bar{x}) =
-p_{s,t}(\bar{x}) R_{s,t}(\bar{x}).
+p^{(0)}_{s,t}(\bar{x}) R_{s,t}(\bar{x}).
 $$
 
 **用包含 RR 的 PDF 计算 MIS 权重。** 沿用上一节的平方 power heuristic，令 $N_{s,t}$ 为策略 $(s,t)$ 的尝试次数。对长度为 $k$ 的同一条路径 $\bar{x}$，有
@@ -349,28 +349,49 @@ $\alpha_s^L$ 和 $\alpha_t^E$ 正是我们需要预计算的量。还记得推�
 $$
 \alpha_i^L =
 \begin{cases}
-1 & i = 0\\[4pt]
-\dfrac{L_e^{(0)}(\mathbf{y}_0)}{P_A(\mathbf{y}_0)} & i = 1\\[8pt]
-\dfrac{f_s(\mathbf{y}_{i-3} \to \mathbf{y}_{i-2} \to \mathbf{y}_{i-1})\,\cancel{G(\mathbf{y}_{i-1}\leftrightarrow \mathbf{y}_i)}}{P_{\sigma^{\perp}}(\mathbf{y}_{i-2}\to \mathbf{y}_{i-1})\,\cancel{G(\mathbf{y}_{i-1}\leftrightarrow \mathbf{y}_i)}}\,\alpha_{i-1}^E & i \ge 2
+1, & i=0,\\[4pt]
+\dfrac{1}{P_A(\mathbf{y}_0)}, & i=1,\\[8pt]
+\dfrac{L_e(\mathbf{y}_0\to\mathbf{y}_1)}
+{P_{\sigma^\perp}(\mathbf{y}_0\to\mathbf{y}_1)}\,\alpha_1^L, & i=2,\\[8pt]
+\dfrac{f_s(\mathbf{y}_{i-3}\to\mathbf{y}_{i-2}\to\mathbf{y}_{i-1})}
+{P_{\sigma^\perp}(\mathbf{y}_{i-2}\to\mathbf{y}_{i-1})}\,\alpha_{i-1}^L, & i\ge 3.
 \end{cases}
 $$
 同理对于：
 $$
 \alpha_i^E =
 \begin{cases}
-1 & i = 0\\[4pt]
-\dfrac{W_e^{(0)}(\mathbf{z}_0)}{P_A(\mathbf{z}_0)} & i = 1\\[8pt]
-\dfrac{f_s(\mathbf{z}_{i-3} \to \mathbf{z}_{i-2} \to \mathbf{z}_{i-1})\,\cancel{G(\mathbf{z}_{i-1}\leftrightarrow \mathbf{z}_i)}}{P_{\sigma^{\perp}}(\mathbf{z}_{i-2}\to \mathbf{z}_{i-1})\,\cancel{G(\mathbf{z}_{i-1}\leftrightarrow \mathbf{z}_i)}}\,\alpha_{i-1}^E & i \ge 2
+1, & i=0,\\[4pt]
+\dfrac{1}{P_A(\mathbf{z}_0)}, & i=1,\\[8pt]
+\dfrac{W_e^{(j)}(\mathbf{z}_1\to\mathbf{z}_0)}
+{P_{\sigma^\perp}(\mathbf{z}_0\to\mathbf{z}_1)}\,\alpha_1^E, & i=2,\\[8pt]
+\dfrac{f_s(\mathbf{z}_{i-1}\to\mathbf{z}_{i-2}\to\mathbf{z}_{i-3})}
+{P_{\sigma^\perp}(\mathbf{z}_{i-2}\to\mathbf{z}_{i-1})}\,\alpha_{i-1}^E, & i\ge 3.
 \end{cases}
 $$
 对于：
 $$
- c_{s,t} =
+c_{s,t} =
 \begin{cases}
- L_e(\mathbf{z}_{t-1} \to \mathbf{z}_{t-2}) & s=0\\
- W_e(\mathbf{y}_{s-2} \to \mathbf{y}_{s-1}) & t=0\\
- f_s(\mathbf{y}_{s-2}\to\mathbf{y}_{s-1}\to\mathbf{z}_{t-1}) G(\mathbf{y}_{s-1} \leftrightarrow \mathbf{z}_{t-1}) f_s(\mathbf{y}_{s-1}\to\mathbf{z}_{t-1}\to\mathbf{z}_{t-2})  & s > 0,t > 0
+L_e(\mathbf{z}_{t-1}\to\mathbf{z}_{t-2}), & s=0,\ t\ge 2,\\
+W_e^{(j)}(\mathbf{y}_{s-2}\to\mathbf{y}_{s-1}), & t=0,\ s\ge 2,\\
+B_L\,G(\mathbf{y}_{s-1}\leftrightarrow\mathbf{z}_{t-1})\,B_E, & s,t\ge 1.
 \end{cases}
+$$
+
+$$
+\begin{aligned}
+B_L &=
+\begin{cases}
+L_e(\mathbf{y}_0\to\mathbf{z}_{t-1}), & s=1,\\
+f_s(\mathbf{y}_{s-2}\to\mathbf{y}_{s-1}\to\mathbf{z}_{t-1}), & s\ge 2,
+\end{cases}\\[6pt]
+B_E &=
+\begin{cases}
+W_e^{(j)}(\mathbf{y}_{s-1}\to\mathbf{z}_0), & t=1,\\
+f_s(\mathbf{y}_{s-1}\to\mathbf{z}_{t-1}\to\mathbf{z}_{t-2}), & t\ge 2.
+\end{cases}
+\end{aligned}
 $$
 
 其中 $c_{s,t}$ 不能预计算，取决于具体策略 $(s,t)$ 的连接点。
@@ -382,7 +403,11 @@ $$
 为便于解释，我们回顾公式 (8)。引入 $q_{a \to b}$ 表示 $p_i^L$ 中的某一项，$q_{b \gets a}$ 表示 $p_i^E$ 中的某一项，其中 $a < b$。$p_i^L$ 可以表示为：
 
 $$
-p_s^L = P_A(\mathbf{y}_0) q_{0 \to 1} \dots q_{s-2 \to s-1}
+p_s^L =
+\begin{cases}
+1, & s=0,\\
+P_A(\mathbf{y}_0)\displaystyle\prod_{j=0}^{s-2}q_{j\to j+1}, & s\ge 1.
+\end{cases}
 $$
 
 其中：
@@ -393,7 +418,11 @@ $$
 
 同理
 $$
-p_t^E =  q_{t-1 \gets t-2} \dots q_{1 \gets 0} P_A(\mathbf{z}_0)
+p_t^E =
+\begin{cases}
+1, & t=0,\\
+P_A(\mathbf{z}_0)\displaystyle\prod_{j=0}^{t-2}q_{j+1\gets j}, & t\ge 1.
+\end{cases}
 $$
 其中：
 $$
@@ -402,26 +431,39 @@ $$
 
 则公式 (8) 可以写成：
 $$
-p_{s,t}(\bar{x}_{s,t}) = P_A(\mathbf{y}_0) q_{0 \to 1} \dots q_{s-2 \to s-1}q_{t-1 \gets t-2} \dots q_{1 \gets 0} P_A(\mathbf{z}_0)
+p_{s,t}(\bar{x}_{s,t})=p_s^L p_t^E
 $$
 
-因此，若策略 $(s,t)$ 生成路径 $\bar{x_{s,t}} = \mathbf{x}_0 \dots \mathbf{x}_k$，其连接点位于 $s-1$ 和 $s$ 处，则概率密度为：
+因此，若策略 $(s,t)$ 生成路径 $\bar{x}_{s,t} = \mathbf{x}_0 \dots \mathbf{x}_k$，当 $s,t\ge 1$ 时，其连接点位于 $s-1$ 和 $s$ 处，则概率密度为：
 $$
-p_{s,t}(\bar{x}_{s,t}) = P_A(\mathbf{x}_0) q_{0 \to 1} \dots q_{s-2 \to s-1} q_{s \gets s+1}q_{s+1 \gets s+2} \dots q_{k-1 \gets k} P_A(\mathbf{x}_k)
+p_{s,t}(\bar{x}) =
+P_A(\mathbf{x}_0)\prod_{j=0}^{s-2}q_{j\to j+1}
+\prod_{j=s}^{k-1}q_{j\gets j+1}P_A(\mathbf{x}_k)
+\qquad(s,t\ge 1).
 $$
-再让策略 $(s+1,t-1)$ 使用同一条路径，不过把连接边向相机方向移动一格；此时连接点位于 $s$ 和 $s+1$，概率密度为：
+再让策略 $(s+1,t-1)$ 使用同一条路径，不过把连接边向相机方向移动一格；当 $s\ge 1$、$t\ge 2$ 时连接点位于 $s$ 和 $s+1$，概率密度为：
 $$
-p_{s+1,t-1}(\bar{x}_{s+1,t-1}) = P_A(\mathbf{x}_0) q_{0 \to 1} \dots q_{s-2 \to s-1} q_{s-1 \to s} q_{s+1 \gets s+2} \dots q_{k-1 \gets k} P_A(\mathbf{x}_k)
+p_{s+1,t-1}(\bar{x}) =
+P_A(\mathbf{x}_0)\prod_{j=0}^{s-1}q_{j\to j+1}
+\prod_{j=s+1}^{k-1}q_{j\gets j+1}P_A(\mathbf{x}_k)
+\qquad(s\ge 1,\ t\ge 2).
 $$
 
 把这两个式子相除，其余相同部分全部约去，得到：
 $$
-\frac{p_{s+1,t-1}(\bar{x}_{s+1,t-1})}{p_{s,t}(\bar{x}_{s,t})} = \frac{q_{s-1 \to s}}{q_{s \gets s+1}}
+\frac{p_{s+1,t-1}(\bar{x})}{p_{s,t}(\bar{x})} =
+\begin{cases}
+\dfrac{P_A(\mathbf{x}_0)}{q_{0\gets 1}}, & s=0,\ t\ge 2,\\[8pt]
+\dfrac{q_{s-1\to s}}{q_{s\gets s+1}}, & s\ge 1,\ t\ge 2,\\[8pt]
+\dfrac{q_{s-1\to s}}{P_A(\mathbf{x}_k)}, & s\ge 1,\ t=1,
+\end{cases}
+\qquad p_{s,t}(\bar{x})>0.
 $$
 
 类似地，对于策略 $(s+2,t-2)$，可以这样做：
 $$
 \frac{p_{s+2,t-2}(\bar{x}_{s+2,t-2})}{p_{s,t}(\bar{x}_{s,t})} = \frac{p_{s+2,t-2}(\bar{x}_{s+2,t-2})}{p_{s+1,t-1}(\bar{x}_{s+1,t-1})} \frac{p_{s+1,t-1}(\bar{x}_{s+1,t-1})}{p_{s,t}(\bar{x}_{s,t})}
+\qquad p_{s,t}(\bar{x})>0,\quad p_{s+1,t-1}(\bar{x})>0.
 $$
 也就是说，只需在 $(s+1,t-1)$ 的基础上再做一次同样的操作，把连接边继续向相机方向移动一格。这种方法减少了计算量，加速了 $w_{s,t}$ 的计算。
 
@@ -443,10 +485,11 @@ w^{\mathrm{RR}}_{s,t}(\bar{x})=
 \frac{N_{a,b}}{N_{s,t}}\,
 \frac{p^{\mathrm{RR}}_{a,b}(\bar{x})}{p^{\mathrm{RR}}_{s,t}(\bar{x})}
 \right)^2
+\qquad N_{s,t}p^{\mathrm{RR}}_{s,t}(\bar{x})>0.
 }
 $$
 
-当各策略尝试次数相同时，$N_{a,b}/N_{s,t}$ 就是 $1$。这样，对同一条 $\bar{x}$ 算出相对密度，就能得到包含 RR 的 MIS 权重，最后将其乘以该样本的未加权贡献 $f_j(\bar{x})/p^{\mathrm{RR}}_{s,t}(\bar{x})$。
+当各策略尝试次数相同时，$N_{a,b}/N_{s,t}$ 就是 $1$。这样，对同一条 $\bar{x}$ 算出相对密度，就能得到包含 RR 的 MIS 权重，最后将其乘以该样本的未加权贡献 $f_j(\bar{x})/p^{\mathrm{RR}}_{s,t}(\bar{x})=\alpha_s^L c_{s,t}\alpha_t^E/R_{s,t}(\bar{x})$。
 
 ## 4. BDPT 的局限性
 BDPT 对于多种室内场景（无论是否具有强间接光照）都是一种有效的渲染算法。该算法是无偏的，并且支持与标准路径追踪相同范围的几何形状和材质。Fig.6. 展示了在相同时间内，BDPT 以更低的采样率获得了更好的图像质量。
