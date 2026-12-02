@@ -125,4 +125,9 @@ private:
 ## 总结
 到这里，我们就算一起把游戏引擎渲染器的简单架构过了一遍。
 
+
+<p align="center">
+<img src="/images/new/2026-12/01-GERendererArchitecture/3.png" width="100%">
+</p>
+
 在接下来的 Game Engine 系列文章中，我会继续以 Vulcal Engine 为蓝本，逐个拆解这些模块的具体设计与实现——比如 RHI 是如何做跨平台抽象的、Frame Graph 又是怎么构建依赖图并做资源复用的。我们下篇见！
