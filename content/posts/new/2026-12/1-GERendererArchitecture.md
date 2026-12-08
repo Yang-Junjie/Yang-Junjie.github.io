@@ -1,5 +1,5 @@
 +++
-title = "【GE】游戏引擎渲染器架构 | 初识"
+title = "【GE】游戏引擎渲染器 | 基础架构"
 date = "2026-12-01"
 draft = false
 tags = ["Game Engine"]
