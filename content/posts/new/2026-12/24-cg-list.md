@@ -8,7 +8,6 @@ categories = ["图形学"]
 
 # **Computer Graphics & Rendering Knowledge Map**
 
-完整计算机图形学与渲染技术知识体系 · 16 个领域
 
 ## **01. Mathematics & Graphics Fundamentals（数学与图形学基础）**
 
